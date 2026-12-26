@@ -4,10 +4,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-def run(grid, mode, threads):
+def run_once(grid, mode, threads):
     env = dict(os.environ, OMP_NUM_THREADS=str(threads), OMP_PROC_BIND="close", OMP_PLACES="cores")
     out = subprocess.check_output(["./cg", str(grid), mode], env=env, text=True)
     return next(csv.DictReader(out.splitlines()))
+
+def run(*args):
+    return min((run_once(*args) for _ in range(3)), key=lambda r: float(r["seconds"]))
 
 cores = os.cpu_count()
 threads = sorted({t for t in (1, 2, 4, 8, 16, 32) if t <= cores} | {cores})
